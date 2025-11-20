@@ -2,51 +2,41 @@
   "name": "My workflow",
   "nodes": [
     {
-      "parameters": {},
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
-      "position": [
-        0,
-        0
-      ],
-      "id": "dbf546cb-98a9-4e78-9696-2c3cb063ec4d",
-      "name": "When clicking ‘Execute workflow’"
-    },
-    {
-      "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "9fb88f02-8eb1-4163-87a4-ef0b12ce3b06",
-              "name": "username",
-              "value": "={{$json.username}}\n",
-              "type": "string"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        208,
-        0
-      ],
-      "id": "dfbd386a-7f41-441b-8561-1c0ab55d5aa7",
-      "name": "Edit Fields"
-    },
-    {
       "parameters": {
         "jsCode": "const username = $json.username;\n\nreturn [\n  {\n    json: {\n      username: username,\n      posts: [\n        {\n          display_url: \"https://via.placeholder.com/400x400.png?text=Post+1\",\n          caption: \"כתובית מדומה לפוסט 1\",\n          like_count: 120,\n          comments_count: 15,\n          image_description: \"תמונה עם רקע כחול וטקסט Post 1 במרכז\"\n        },\n        {\n          display_url: \"https://via.placeholder.com/400x400.png?text=Post+2\",\n          caption: \"כתובית מדומה לפוסט 2\",\n          like_count: 85,\n          comments_count: 7,\n          image_description: \"תמונה עם רקע ירוק וטקסט Post 2 במרכז\"\n        },\n        {\n          display_url: \"https://via.placeholder.com/400x400.png?text=Post+3\",\n          caption: \"כתובית מדומה לפוסט 3\",\n          like_count: 200,\n          comments_count: 30,\n          image_description: \"תמונה עם רקע אדום וטקסט Post 3 במרכז\"\n        }\n      ]\n    }\n  }\n];\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        400,
-        -16
+        736,
+        16
       ],
       "id": "2045f1f0-dd7e-40a5-8ef9-2836cc73d95a",
       "name": "mock scraper"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        512,
+        16
+      ],
+      "id": "c78fd712-627b-418d-b7c4-7b2b635d5a1b",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "const posts = $json.posts;\n\nlet text = \"Instagram posts:\\n\";\n\nposts.forEach((p, i) => {\n  text += `${i+1}. Caption: ${p.caption}\\n   Likes: ${p.like_count}\\n   Comments: ${p.comments_count}\\n   Image: ${p.image_description}\\n`;\n});\n\nreturn [\n  {\n    json: {\n      prompt_text: text\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        16
+      ],
+      "id": "670e3727-6276-4953-a99a-22dea7bd646f",
+      "name": "json to text"
     },
     {
       "parameters": {
@@ -69,80 +59,48 @@
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 2,
       "position": [
-        816,
-        0
+        1184,
+        16
       ],
       "id": "8de3d962-b6e3-4043-952e-1553642f4ab9",
-      "name": "Message a model",
+      "name": "creat posts",
       "credentials": {
         "openAiApi": {
           "id": "stqxdbqED356vgFZ",
           "name": "OpenAi account"
         }
       }
-    },
-    {
-      "parameters": {
-        "jsCode": "const posts = $json.posts;\n\nlet text = \"Instagram posts:\\n\";\n\nposts.forEach((p, i) => {\n  text += `${i+1}. Caption: ${p.caption}\\n   Likes: ${p.like_count}\\n   Comments: ${p.comments_count}\\n   Image: ${p.image_description}\\n`;\n});\n\nreturn [\n  {\n    json: {\n      prompt_text: text\n    }\n  }\n];\n"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        608,
-        -16
-      ],
-      "id": "670e3727-6276-4953-a99a-22dea7bd646f",
-      "name": "Code in JavaScript"
     }
   ],
-  "pinData": {
-    "When clicking ‘Execute workflow’": [
-      {
-        "json": {
-          "username": "eden.aharon1"
-        }
-      }
-    ]
-  },
+  "pinData": {},
   "connections": {
-    "When clicking ‘Execute workflow’": {
-      "main": [
-        [
-          {
-            "node": "Edit Fields",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Edit Fields": {
-      "main": [
-        [
-          {
-            "node": "mock scraper",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "mock scraper": {
       "main": [
         [
           {
-            "node": "Code in JavaScript",
+            "node": "json to text",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Code in JavaScript": {
+    "json to text": {
       "main": [
         [
           {
-            "node": "Message a model",
+            "node": "creat posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "mock scraper",
             "type": "main",
             "index": 0
           }
@@ -154,7 +112,7 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "7922feee-0837-41c1-824f-2fbfbb5eca78",
+  "versionId": "4d6e2226-2395-47f3-988d-690a9aae0a87",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6364c20d27f3cd1354d5a13fc4d19d614f1294237cea64668faa46b5278a1706"
